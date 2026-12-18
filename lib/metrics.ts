@@ -1,62 +1,20 @@
-import type { FuelLog, Vehicle } from "./types";
+import { FUEL_ZONES } from "./config";
 
 export const fmt = (n: number, d = 1) =>
   n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+/** Fuel consumption index (L/jam); null bila running hour = 0 */
+export const consumptionIndex = (consumption: number, hours: number) => (hours > 0 ? consumption / hours : null);
 
-export function monthOptions(count = 12) {
-  const out: { value: string; label: string }[] = [];
-  const now = new Date();
-  for (let i = 0; i < count; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    out.push({
-      value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-      label: d.toLocaleDateString("id-ID", { month: "long", year: "numeric" }),
-    });
-  }
-  return out;
-}
+export const zoneColor = (pct: number) =>
+  (FUEL_ZONES.find((z) => pct >= z.from && pct <= z.to) ?? FUEL_ZONES[0]).color;
 
-export function summarize(vehicles: Vehicle[], logs: FuelLog[], todayLogs: FuelLog[]) {
-  return {
-    active: vehicles.filter((v) => v.status === "aktif").length,
-    total: vehicles.length,
-    avgFuel: logs.length ? sum(logs.map((l) => Number(l.fuel_liters))) / logs.length : 0,
-    opHours: sum(logs.map((l) => Number(l.op_hours))),
-    todayHours: sum(todayLogs.map((l) => Number(l.op_hours))),
-  };
-}
+const dstr = (s: string) => new Date(`${s}T00:00:00`).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 
-export function perVehicle(vehicles: Vehicle[], logs: FuelLog[], todayLogs: FuelLog[]) {
-  return vehicles.map((v) => {
-    const l = logs.filter((x) => x.vehicle_id === v.id);
-    const t = todayLogs.filter((x) => x.vehicle_id === v.id);
-    return {
-      vehicle: v,
-      count: l.length,
-      avgFuel: l.length ? sum(l.map((x) => Number(x.fuel_liters))) / l.length : 0,
-      opHours: sum(l.map((x) => Number(x.op_hours))),
-      todayHours: sum(t.map((x) => Number(x.op_hours))),
-    };
-  });
-}
+export const formatRange = (r: { from: string; to: string }) => (r.from === r.to ? dstr(r.from) : `${dstr(r.from)} – ${dstr(r.to)}`);
 
-/** Rata-rata fuel per hari (untuk grafik historis). */
-export function dailySeries(logs: FuelLog[]) {
-  const map = new Map<string, { t: number; sum: number; n: number }>();
-  for (const l of logs) {
-    const d = new Date(l.logged_at);
-    const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-    const cur = map.get(key) ?? { t: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), sum: 0, n: 0 };
-    cur.sum += Number(l.fuel_liters);
-    cur.n += 1;
-    map.set(key, cur);
-  }
-  return [...map.values()]
-    .sort((a, b) => a.t - b.t)
-    .map((x) => ({
-      day: new Date(x.t).toLocaleDateString("id-ID", { day: "2-digit", month: "short" }),
-      fuel: Math.round((x.sum / x.n) * 10) / 10,
-    }));
+export function spanLabel(ms: number) {
+  if (ms < 3600e3) return `${fmt(ms / 60e3, ms < 600e3 ? 1 : 0)} menit`;
+  if (ms < 48 * 3600e3) return `${fmt(ms / 3600e3, 1)} jam`;
+  return `${fmt(ms / 86400e3, 1)} hari`;
 }

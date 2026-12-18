@@ -6,13 +6,13 @@ import Card from "./Card";
 import { useData } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 import type { Vehicle } from "@/lib/types";
-import { fmt } from "@/lib/metrics";
+import { fmt, zoneColor } from "@/lib/metrics";
 
 type MenuState = { x: number; y: number; vehicle: Vehicle } | null;
 type FormState = { mode: "add" } | { mode: "edit"; vehicle: Vehicle } | null;
 
 export default function VehicleListCard({ area, flat }: { area?: string; flat?: boolean }) {
-  const { vehicles, vehicleId, setVehicleId, reloadVehicles, reloadLogs } = useData();
+  const { vehicles, latestMap, vehicleId, setVehicleId, reloadVehicles, reloadAll, isAdmin } = useData();
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState<MenuState>(null);
   const [form, setForm] = useState<FormState>(null);
@@ -40,11 +40,19 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? vehicles.filter((v) => `${v.name} ${v.plate} ${v.type ?? ""}`.toLowerCase().includes(s)) : vehicles;
+    return s ? vehicles.filter((v) => `${v.inventory_no} ${v.kind ?? ""} ${v.model ?? ""}`.toLowerCase().includes(s)) : vehicles;
   }, [vehicles, q]);
 
-  const openMenu = (x: number, y: number, vehicle: Vehicle) =>
+  const openMenu = (x: number, y: number, vehicle: Vehicle) => {
+    if (!isAdmin) return;
     setMenu({ x: Math.min(x, window.innerWidth - 180), y: Math.min(y, window.innerHeight - 120), vehicle });
+  };
+
+  const toggleStatus = async (v: Vehicle) => {
+    const { error } = await supabase.from("vehicles").update({ status: v.status === "aktif" ? "nonaktif" : "aktif" }).eq("id", v.id);
+    if (error) alert(error.message);
+    await reloadVehicles();
+  };
 
   const tools = (
     <>
@@ -52,114 +60,112 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari kendaraan" />
         <Search size={15} />
       </label>
-      <button className="add-btn" onClick={() => setForm({ mode: "add" })} title="Tambah kendaraan baru">
-        <Plus size={16} /> <span>Tambah</span>
-      </button>
+      {isAdmin && (
+        <button className="add-btn" onClick={() => setForm({ mode: "add" })} title="Tambah kendaraan baru">
+          <Plus size={16} /> <span>Tambah</span>
+        </button>
+      )}
     </>
   );
 
   const body = (
     <>
       {vehicles.length === 0 ? (
-        <p className="empty">Belum ada kendaraan. Klik “Tambah” untuk mendaftarkan kendaraan pertama.</p>
+        <p className="empty">Belum ada kendaraan.{isAdmin ? " Klik “Tambah” untuk mendaftarkan kendaraan pertama." : " Admin dapat menambahkan kendaraan."}</p>
       ) : list.length === 0 ? (
         <p className="empty">Tidak ada kendaraan yang cocok dengan “{q}”.</p>
       ) : (
-        <ul className={`vlist ${flat ? "tall" : ""}`}>
-          {list.map((v) => (
-            <li
-              key={v.id}
-              className={`vrow ${v.id === vehicleId ? "sel" : ""}`}
-              tabIndex={0}
-              onClick={() => setVehicleId(v.id)}
-              onKeyDown={(e) => e.key === "Enter" && setVehicleId(v.id)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                openMenu(e.clientX, e.clientY, v);
-              }}
-              onTouchStart={(e) => {
-                const t = e.touches[0];
-                press.current = setTimeout(() => openMenu(t.clientX, t.clientY, v), 550);
-              }}
-              onTouchEnd={() => press.current && clearTimeout(press.current)}
-              onTouchMove={() => press.current && clearTimeout(press.current)}
-            >
-              <span className={`dot ${v.status}`} title={v.status} />
-              <div className="vinfo">
-                <strong>{v.name}</strong>
-                <small>
-                  {v.plate}
-                  {v.type ? ` · ${v.type}` : ""} · {fmt(Number(v.tank_capacity), 0)} L
-                </small>
-              </div>
-              <button
-                className="kebab"
-                aria-label={`Menu ${v.name}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                  openMenu(r.left - 120, r.bottom + 4, v);
+        <ul className="vlist">
+          {list.map((v) => {
+            const on = v.status === "aktif";
+            const lv = latestMap[v.id];
+            const cap = Number(v.tank_capacity);
+            const pct = lv && cap > 0 ? Math.min(1, lv.fuel / cap) : 0;
+            const color = lv ? zoneColor(pct) : "#7b8aa8";
+            const sw = <span className="knob" />;
+            return (
+              <li
+                key={v.id}
+                className={`vrow ${v.id === vehicleId ? "sel" : ""}`}
+                tabIndex={0}
+                onClick={() => setVehicleId(v.id)}
+                onKeyDown={(e) => e.key === "Enter" && setVehicleId(v.id)}
+                onContextMenu={(e) => {
+                  if (!isAdmin) return;
+                  e.preventDefault();
+                  openMenu(e.clientX, e.clientY, v);
                 }}
+                onTouchStart={(e) => {
+                  if (!isAdmin) return;
+                  const t = e.touches[0];
+                  press.current = setTimeout(() => openMenu(t.clientX, t.clientY, v), 550);
+                }}
+                onTouchEnd={() => press.current && clearTimeout(press.current)}
+                onTouchMove={() => press.current && clearTimeout(press.current)}
               >
-                <MoreVertical size={16} />
-              </button>
-            </li>
-          ))}
+                {isAdmin ? (
+                  <button className={`toggle ${on ? "on" : "off"}`} role="switch" aria-checked={on} aria-label={`Status ${v.inventory_no}: ${on ? "aktif" : "nonaktif"}`} title={`${on ? "Aktif" : "Nonaktif"} — klik untuk ubah`}
+                    onClick={(e) => { e.stopPropagation(); toggleStatus(v); }}>{sw}</button>
+                ) : (
+                  <span className={`toggle ${on ? "on" : "off"}`} role="img" aria-label={on ? "Aktif" : "Nonaktif"} title={on ? "Aktif" : "Nonaktif"}>{sw}</span>
+                )}
+
+                <div className="vinfo">
+                  <span className="vno">{v.inventory_no}</span>
+                  <span className="vsub"><b>{v.kind ?? "-"}</b>{v.model && <i> {v.model}</i>}</span>
+                </div>
+
+                <div className="vfuel" title="Fuel level real-time / kapasitas tangki">
+                  <div className="vfuel-num">
+                    <b style={{ color }}>{lv ? fmt(lv.fuel) : "–"}</b>
+                    <span> / {fmt(cap, 0)} L</span>
+                  </div>
+                  <div className="vbar"><i style={{ width: `${pct * 100}%`, background: color }} /></div>
+                </div>
+
+                {isAdmin && (
+                  <button className="kebab" aria-label={`Menu ${v.inventory_no}`}
+                    onClick={(e) => { e.stopPropagation(); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openMenu(r.left - 120, r.bottom + 4, v); }}>
+                    <MoreVertical size={16} />
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
-      <p className="muted hint">Klik kanan (atau tekan lama di layar sentuh) pada kendaraan untuk edit / hapus.</p>
+      {isAdmin && <p className="muted hint">Klik kanan (atau tekan lama di layar sentuh) pada kendaraan untuk edit / hapus.</p>}
     </>
   );
 
   return (
     <>
-      <Card title="List Kendaraan" area={area} right={tools} flat={flat} href="/menu/kendaraan">
+      <Card title="List Kendaraan" area={area} flat={flat} right={tools} href="/menu/kendaraan">
         {body}
       </Card>
 
       {menu && (
         <div className="ctx" style={{ left: menu.x, top: menu.y }} role="menu" onClick={(e) => e.stopPropagation()}>
-          <button role="menuitem" onClick={() => { setForm({ mode: "edit", vehicle: menu.vehicle }); setMenu(null); }}>
-            <Pencil size={15} /> Edit data
-          </button>
-          <button role="menuitem" className="danger" onClick={() => { setDel(menu.vehicle); setMenu(null); }}>
-            <Trash2 size={15} /> Hapus
-          </button>
+          <button role="menuitem" onClick={() => { setForm({ mode: "edit", vehicle: menu.vehicle }); setMenu(null); }}><Pencil size={15} /> Edit data</button>
+          <button role="menuitem" className="danger" onClick={() => { setDel(menu.vehicle); setMenu(null); }}><Trash2 size={15} /> Hapus</button>
         </div>
       )}
 
-      {form && (
-        <VehicleForm
-          state={form}
-          onClose={() => setForm(null)}
-          onSaved={async () => {
-            setForm(null);
-            await reloadVehicles();
-          }}
-        />
-      )}
+      {form && <VehicleForm state={form} onClose={() => setForm(null)} onSaved={async () => { setForm(null); await reloadVehicles(); }} />}
 
       {del && (
         <div className="overlay" onClick={() => setDel(null)}>
           <div className="modal small" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>Hapus kendaraan?</h3>
-            <p className="muted">
-              <b>{del.name}</b> ({del.plate}) beserta seluruh riwayat bahan bakarnya akan dihapus permanen.
-            </p>
+            <p className="muted"><b>{del.inventory_no}</b> beserta seluruh riwayat fuel level-nya akan dihapus permanen.</p>
             <div className="row-end">
               <button className="btn ghost" onClick={() => setDel(null)}>Batal</button>
-              <button
-                className="btn danger"
-                onClick={async () => {
-                  const { error } = await supabase.from("vehicles").delete().eq("id", del.id);
-                  if (error) alert(error.message);
-                  setDel(null);
-                  await reloadVehicles();
-                  await reloadLogs();
-                }}
-              >
-                Hapus
-              </button>
+              <button className="btn danger" onClick={async () => {
+                const { error } = await supabase.from("vehicles").delete().eq("id", del.id);
+                if (error) alert(error.message);
+                setDel(null);
+                await reloadAll();
+              }}>Hapus</button>
             </div>
           </div>
         </div>
@@ -170,9 +176,9 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
 
 function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState>; onClose: () => void; onSaved: () => void }) {
   const v = state.mode === "edit" ? state.vehicle : null;
-  const [plate, setPlate] = useState(v?.plate ?? "");
-  const [name, setName] = useState(v?.name ?? "");
-  const [type, setType] = useState(v?.type ?? "");
+  const [inv, setInv] = useState(v?.inventory_no ?? "");
+  const [kind, setKind] = useState(v?.kind ?? "");
+  const [model, setModel] = useState(v?.model ?? "");
   const [tank, setTank] = useState(String(v?.tank_capacity ?? 100));
   const [status, setStatus] = useState<Vehicle["status"]>(v?.status ?? "aktif");
   const [err, setErr] = useState<string | null>(null);
@@ -182,12 +188,10 @@ function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState
     e.preventDefault();
     setBusy(true);
     setErr(null);
-    const payload = { plate: plate.trim().toUpperCase(), name: name.trim(), type: type.trim() || null, tank_capacity: Number(tank), status };
-    const { error } = v
-      ? await supabase.from("vehicles").update(payload).eq("id", v.id)
-      : await supabase.from("vehicles").insert(payload);
+    const payload = { inventory_no: inv.trim().toUpperCase(), kind: kind.trim() || null, model: model.trim() || null, tank_capacity: Number(tank), status };
+    const { error } = v ? await supabase.from("vehicles").update(payload).eq("id", v.id) : await supabase.from("vehicles").insert(payload);
     setBusy(false);
-    if (error) setErr(error.code === "23505" ? "Nomor polisi sudah terdaftar." : error.message);
+    if (error) setErr(error.code === "23505" ? "Nomor inventaris sudah terdaftar." : error.message);
     else onSaved();
   }
 
@@ -195,9 +199,9 @@ function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState
     <div className="overlay" onClick={onClose}>
       <form className="modal small" onSubmit={submit} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <h3>{v ? "Edit kendaraan" : "Tambah kendaraan"}</h3>
-        <div className="field"><label>Nomor polisi</label><input className="input" required value={plate} onChange={(e) => setPlate(e.target.value)} placeholder="B 1234 XYZ" /></div>
-        <div className="field"><label>Nama kendaraan</label><input className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Dump Truck 01" /></div>
-        <div className="field"><label>Jenis (opsional)</label><input className="input" value={type} onChange={(e) => setType(e.target.value)} placeholder="Truk, Excavator, Mobil…" /></div>
+        <div className="field"><label>Nomor inventaris</label><input className="input" required value={inv} onChange={(e) => setInv(e.target.value)} placeholder="DT-001" /></div>
+        <div className="field"><label>Jenis kendaraan</label><input className="input" value={kind} onChange={(e) => setKind(e.target.value)} placeholder="Dump Truck, Excavator…" /></div>
+        <div className="field"><label>Tipe kendaraan</label><input className="input" value={model} onChange={(e) => setModel(e.target.value)} placeholder="Hino 500 FM 260 JD" /></div>
         <div className="two">
           <div className="field"><label>Kapasitas tangki (L)</label><input className="input" type="number" min="1" step="any" required value={tank} onChange={(e) => setTank(e.target.value)} /></div>
           <div className="field"><label>Status</label>

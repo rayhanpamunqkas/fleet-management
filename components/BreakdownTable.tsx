@@ -1,39 +1,34 @@
 "use client";
-import { useMemo } from "react";
 import { useData } from "@/lib/data";
-import { fmt, perVehicle } from "@/lib/metrics";
+import { consumptionIndex, fmt } from "@/lib/metrics";
 
-export type BreakdownMode = "active" | "avg" | "ops" | "today";
-
-export default function BreakdownTable({ mode }: { mode: BreakdownMode }) {
-  const { vehicles, logs, todayLogs } = useData();
-  const rows = useMemo(() => perVehicle(vehicles, logs, todayLogs), [vehicles, logs, todayLogs]);
-  if (!rows.length) return <p className="empty">Belum ada kendaraan.</p>;
-
+export default function BreakdownTable() {
+  const { vehicles, stats } = useData();
+  if (!vehicles.length) return <p className="empty">Belum ada kendaraan.</p>;
   return (
     <div className="tbl-wrap">
       <table className="tbl">
         <thead>
           <tr>
-            <th>Kendaraan</th>
-            <th>Plat</th>
-            {mode === "active" && (<><th>Jenis</th><th className="num">Tangki (L)</th><th>Status</th></>)}
-            {mode === "avg" && (<><th className="num">Rata-rata (L)</th><th className="num">Rekaman</th></>)}
-            {mode === "ops" && (<><th className="num">Jam operasional</th><th className="num">Rekaman</th></>)}
-            {mode === "today" && <th className="num">Jam hari ini</th>}
+            <th>No. Inventaris</th><th>Jenis</th><th>Tipe</th>
+            <th className="num">Running hour (jam)</th><th className="num">Konsumsi (L)</th><th className="num">Index (L/jam)</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.vehicle.id}>
-              <td>{r.vehicle.name}</td>
-              <td>{r.vehicle.plate}</td>
-              {mode === "active" && (<><td>{r.vehicle.type ?? "-"}</td><td className="num">{fmt(Number(r.vehicle.tank_capacity), 0)}</td><td><span className={`tag ${r.vehicle.status}`}>{r.vehicle.status}</span></td></>)}
-              {mode === "avg" && (<><td className="num">{fmt(r.avgFuel)}</td><td className="num">{r.count}</td></>)}
-              {mode === "ops" && (<><td className="num">{fmt(r.opHours)}</td><td className="num">{r.count}</td></>)}
-              {mode === "today" && <td className="num">{fmt(r.todayHours)}</td>}
-            </tr>
-          ))}
+          {vehicles.map((v) => {
+            const s = stats[v.id];
+            const idx = s ? consumptionIndex(s.consumption, s.running_hours) : null;
+            return (
+              <tr key={v.id}>
+                <td><b>{v.inventory_no}</b></td>
+                <td>{v.kind ?? "-"}</td>
+                <td><i>{v.model ?? "-"}</i></td>
+                <td className="num">{s ? fmt(s.running_hours) : "–"}</td>
+                <td className="num">{s ? fmt(s.consumption) : "–"}</td>
+                <td className="num">{idx === null ? "–" : fmt(idx, 2)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

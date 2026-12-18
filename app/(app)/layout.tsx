@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { DataProvider, useData } from "@/lib/data";
 import Sidebar from "@/components/Sidebar";
 import Header from "@/components/Header";
-import MonthSelect from "@/components/MonthSelect";
+import RangeSelect from "@/components/RangeSelect";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -44,7 +44,7 @@ function Shell({ children }: { children: ReactNode }) {
       <Sidebar />
       <main className="main">
         <Header />
-        {path !== "/profile" && <MonthSelect />}
+        {path !== "/profile" && <RangeSelect />}
         {error && <p className="msg error">Gagal memuat data: {error}</p>}
         {children}
       </main>

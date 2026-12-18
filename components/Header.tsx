@@ -11,7 +11,7 @@ import { APP_NAME } from "@/lib/config";
 type Pop = null | "bell" | "mail" | "user";
 
 export default function Header() {
-  const { user, profile } = useData();
+  const { user, profile, isAdmin } = useData();
   const router = useRouter();
   const [q, setQ] = useState("");
   const [pop, setPop] = useState<Pop>(null);
@@ -58,7 +58,7 @@ export default function Header() {
         <div className="pop-wrap">
           <button className="user-chip" onClick={() => toggle("user")} aria-haspopup="menu" aria-expanded={pop === "user"}>
             <span className="avatar"><UserIcon size={20} /></span>
-            <span className="who"><b>{name}</b><small>{user.email}</small></span>
+            <span className="who"><b>{name} <em className={`role ${isAdmin ? "admin" : ""}`}>{isAdmin ? "Admin" : "User"}</em></b><small>{user.email}</small></span>
             <ChevronDown size={18} />
           </button>
           {pop === "user" && (

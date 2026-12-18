@@ -1,21 +1,22 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Car, Fuel, Gauge, Home, LogOut, Settings, Timer, Wrench } from "lucide-react";
+import { Car, FileText, Fuel, Gauge, Home, LineChart, LogOut, Settings, Timer } from "lucide-react";
+import { useData } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 
 const MENU = [
-  { href: "/menu/kendaraan", label: "Kendaraan", Icon: Car },
-  { href: "/menu/fuel", label: "Rata-rata Fuel", Icon: Fuel },
-  { href: "/menu/operasional", label: "Operasional", Icon: Wrench },
-  { href: "/menu/harian", label: "Ops. Hari Ini", Icon: Timer },
-  { href: "/menu/parameter", label: "Parameter", Icon: Gauge },
-  { href: "/menu/grafik", label: "Grafik Historis", Icon: BarChart3 },
+  { href: "/menu/kendaraan", label: "List Kendaraan", Icon: Car },
+  { href: "/menu/running-hour", label: "Running Hour", Icon: Timer },
+  { href: "/menu/fuel-index", label: "Fuel Consumption Index", Icon: Gauge },
+  { href: "/menu/fuel-consumption", label: "Fuel Consumption", Icon: Fuel },
+  { href: "/menu/grafik", label: "Fuel Consumption Chart", Icon: LineChart },
 ];
 
 export default function Sidebar() {
   const path = usePathname();
   const router = useRouter();
+  const { isAdmin } = useData();
   const item = (href: string, label: string, Icon: typeof Home) => (
     <Link key={href} href={href} className={`nav-btn ${path === href ? "active" : ""}`} title={label} aria-label={label} aria-current={path === href ? "page" : undefined}>
       <Icon size={22} />
@@ -24,7 +25,8 @@ export default function Sidebar() {
   return (
     <nav className="sidebar" aria-label="Navigasi utama">
       <div className="pill">{item("/dashboard", "Dashboard", Home)}</div>
-      <div className="pill grow">{MENU.map((m) => item(m.href, m.label, m.Icon))}</div>
+      <div className="pill grow">{MENU.map((m) => item(m.href, m.label, m.Icon))}
+        {isAdmin && item("/report", "Export Executive Summary", FileText)}</div>
       <div className="pill">
         {item("/profile", "Pengaturan profil", Settings)}
         <button

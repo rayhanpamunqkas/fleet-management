@@ -1,16 +1,36 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-/* Sesi login disimpan di sessionStorage (bukan localStorage):
-   otomatis terhapus saat tab ditutup → setiap buka tab baru harus login lagi.
-   Reload halaman di tab yang sama tetap login. */
-export const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      storage: typeof window !== "undefined" ? window.sessionStorage : undefined,
-    },
+let client: SupabaseClient | null = null;
+
+function getClient(): SupabaseClient {
+  if (!client) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    // Dukung nama baru (PUBLISHABLE_KEY) dan fallback ke nama lama (ANON_KEY)
+    const key =
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!url || !key) {
+      throw new Error(
+        "Missing Supabase env vars. Pastikan NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY sudah diset di Vercel / .env.local."
+      );
+    }
+
+    client = createClient(url, key, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        storage: typeof window !== "undefined" ? window.sessionStorage : undefined,
+      },
+    });
   }
-);
+  return client;
+}
+
+export const supabase = new Proxy({} as SupabaseClient, {
+  get(_target, prop) {
+    const instance = getClient();
+    const value = instance[prop as keyof SupabaseClient];
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});

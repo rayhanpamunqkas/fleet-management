@@ -56,8 +56,30 @@ select option { color: #111; }
 /* ---------- Header ---------- */
 .topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; position: relative; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px; }
-.logo-box { width: auto; height: 48px; flex: none; border: none; border-radius: 0; display: grid; place-items: center; overflow: visible; background: transparent; box-shadow: none; padding: 0; font-weight: 700; letter-spacing: .08em; color: var(--mint); }
-.logo-box img { width: auto; height: 100%; max-width: none; max-height: none; object-fit: contain; display: block; }
+.logo-box {
+  height: 52px;
+  width: auto;
+  max-width: 170px;
+  flex: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-box img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
 .brand h1 { font-size: clamp(20px, 2.6vw, 34px); font-weight: 800; color: #fff; line-height: 1.1; }
 .brand p { margin: 3px 0 0; font-style: italic; color: var(--sky); font-size: clamp(14px, 1.4vw, 18px); }
 .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -201,11 +223,10 @@ select option { color: #111; }
 
 .auth-hero {
   display: flex;
-  flex-direction: column;
-  gap: 0;
   align-items: center;
   justify-content: center;
   width: 100%;
+  gap: 0;
 }
 
 /* Logo di halaman login boleh sedikit lebih besar */
@@ -215,7 +236,7 @@ select option { color: #111; }
 
 .auth-card {
   width: 100%;
-  /* ... biarkan properti auth-card yang sudah ada ... */
+  /* properti auth-card lainnya biarkan seperti sebelumnya */
 }
 .auth-hero h1 { font-size: clamp(30px, 4.4vw, 54px); font-weight: 800; line-height: 1.08; color: #fff; text-shadow: 0 0 30px rgba(106,165,195,.4); }
 .auth-hero p { margin: 0; max-width: 46ch; color: var(--mint); font-size: 17px; line-height: 1.55; }

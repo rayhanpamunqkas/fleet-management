@@ -3,11 +3,13 @@ import { FUEL_ZONES } from "./config";
 export const fmt = (n: number, d = 1) =>
   n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** Fuel consumption index (L/jam); null bila running hour = 0 */
 export const consumptionIndex = (consumption: number, hours: number) => (hours > 0 ? consumption / hours : null);
 
 export const zoneColor = (pct: number) =>
   (FUEL_ZONES.find((z) => pct >= z.from && pct <= z.to) ?? FUEL_ZONES[0]).color;
+
+export const zoneText = (pct: number) =>
+  (FUEL_ZONES.find((z) => pct >= z.from && pct <= z.to) ?? FUEL_ZONES[0]).text;
 
 const dstr = (s: string) => new Date(`${s}T00:00:00`).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
 

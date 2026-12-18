@@ -6,7 +6,7 @@ import Card from "./Card";
 import { useData } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 import type { Vehicle } from "@/lib/types";
-import { fmt, zoneColor } from "@/lib/metrics";
+import { fmt, zoneColor, zoneText } from "@/lib/metrics";
 
 type MenuState = { x: number; y: number; vehicle: Vehicle } | null;
 type FormState = { mode: "add" } | { mode: "edit"; vehicle: Vehicle } | null;
@@ -81,7 +81,8 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
             const lv = latestMap[v.id];
             const cap = Number(v.tank_capacity);
             const pct = lv && cap > 0 ? Math.min(1, lv.fuel / cap) : 0;
-            const color = lv ? zoneColor(pct) : "#7b8aa8";
+            const color = lv ? zoneColor(pct) : "#9fb1c6";
+            const textColor = lv ? zoneText(pct) : "#5b7391";
             const sw = <span className="knob" />;
             return (
               <li
@@ -117,7 +118,7 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
 
                 <div className="vfuel" title="Fuel level real-time / kapasitas tangki">
                   <div className="vfuel-num">
-                    <b style={{ color }}>{lv ? fmt(lv.fuel) : "–"}</b>
+                    <b style={{ color: textColor }}>{lv ? fmt(lv.fuel) : "–"}</b>
                     <span> / {fmt(cap, 0)} L</span>
                   </div>
                   <div className="vbar"><i style={{ width: `${pct * 100}%`, background: color }} /></div>

@@ -169,16 +169,16 @@ export default function FuelChart() {
           <div ref={wrapRef} className={`chart-wrap ${span < fullSpan - 1 ? "pannable" : ""}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={vis} margin={{ top: 10, right: PLOT_R, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(106,165,195,.18)" />
-                <XAxis dataKey="t" type="number" domain={[v0, v1]} allowDataOverflow ticks={ticks} tickFormatter={tickFmt(span)} stroke="#c9dfdb" tick={{ fontSize: 12 }} tickLine={false} />
-                <YAxis width={PLOT_L} domain={[0, (max: number) => Math.max(cap, Math.ceil(max))]} stroke="#c9dfdb" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} unit=" L" />
+                <CartesianGrid stroke="rgba(53,104,160,.15)" />
+                <XAxis dataKey="t" type="number" domain={[v0, v1]} allowDataOverflow ticks={ticks} tickFormatter={tickFmt(span)} stroke="#4a6a94" tick={{ fontSize: 12 }} tickLine={false} />
+                <YAxis width={PLOT_L} domain={[0, (max: number) => Math.max(cap, Math.ceil(max))]} stroke="#4a6a94" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} unit=" L" />
                 <ReferenceLine y={cap * FUEL_ZONES[0].to} stroke="#ef4444" strokeDasharray="5 5" strokeOpacity={0.7} />
                 <Tooltip
-                  contentStyle={{ background: "#141f4a", border: "1px solid #6aa5c3", borderRadius: 12, color: "#f2efe7" }}
+                  contentStyle={{ background: "#ffffff", border: "1px solid #6aa5c3", borderRadius: 12, color: "#1b2a4e" }}
                   labelFormatter={(t) => new Date(Number(t)).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "medium" })}
                   formatter={(v) => [`${fmt(Number(v))} L`, "Fuel level"]}
                 />
-                <Line type="linear" dataKey="fuel" stroke="#c9dfdb" strokeWidth={2.2} dot={false} isAnimationActive={false} connectNulls />
+                <Line type="linear" dataKey="fuel" stroke="#2f67a3" strokeWidth={2.2} dot={false} isAnimationActive={false} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>

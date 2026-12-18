@@ -18,9 +18,9 @@ export const SLIDE_INTERVAL_MS = 6000;
 
 /* Zona warna fuel level (persentase isi tangki): merah → kuning → hijau */
 export const FUEL_ZONES = [
-  { from: 0, to: 0.25, color: "#ef4444" },
-  { from: 0.25, to: 0.55, color: "#facc15" },
-  { from: 0.55, to: 1, color: "#22c55e" },
+  { from: 0, to: 0.25, color: "#ef4444", text: "#dc2626" },
+  { from: 0.25, to: 0.55, color: "#facc15", text: "#a16207" },
+  { from: 0.55, to: 1, color: "#22c55e", text: "#15803d" },
 ];
 
 /* Rentang waktu terkecil pada grafik (zoom maksimum) */

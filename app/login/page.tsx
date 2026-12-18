@@ -91,10 +91,6 @@ export default function LoginPage() {
           {mode === "login" && <button type="button" className="link" onClick={forgot}>Lupa password?</button>}
         </form>
       </div>
-
-      <div className="dots" aria-hidden="true">
-        {AUTH_SLIDES.map((_, i) => <i key={i} className={i === slide ? "on" : ""} />)}
-      </div>
     </div>
   );
 }

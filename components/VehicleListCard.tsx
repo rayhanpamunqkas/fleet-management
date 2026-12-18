@@ -180,7 +180,6 @@ function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState
   const [kind, setKind] = useState(v?.kind ?? "");
   const [model, setModel] = useState(v?.model ?? "");
   const [tank, setTank] = useState(String(v?.tank_capacity ?? 100));
-  const [status, setStatus] = useState<Vehicle["status"]>(v?.status ?? "aktif");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -188,8 +187,15 @@ function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState
     e.preventDefault();
     setBusy(true);
     setErr(null);
-    const payload = { inventory_no: inv.trim().toUpperCase(), kind: kind.trim() || null, model: model.trim() || null, tank_capacity: Number(tank), status };
-    const { error } = v ? await supabase.from("vehicles").update(payload).eq("id", v.id) : await supabase.from("vehicles").insert(payload);
+    const payload = {
+      inventory_no: inv.trim().toUpperCase(),
+      kind: kind.trim() || null,
+      model: model.trim() || null,
+      tank_capacity: Number(tank),
+    };
+    const { error } = v
+      ? await supabase.from("vehicles").update(payload).eq("id", v.id)
+      : await supabase.from("vehicles").insert(payload);
     setBusy(false);
     if (error) setErr(error.code === "23505" ? "Nomor inventaris sudah terdaftar." : error.message);
     else onSaved();
@@ -199,19 +205,29 @@ function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState
     <div className="overlay" onClick={onClose}>
       <form className="modal small" onSubmit={submit} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <h3>{v ? "Edit kendaraan" : "Tambah kendaraan"}</h3>
-        <div className="field"><label>Nomor inventaris</label><input className="input" required value={inv} onChange={(e) => setInv(e.target.value)} placeholder="DT-001" /></div>
-        <div className="field"><label>Jenis kendaraan</label><input className="input" value={kind} onChange={(e) => setKind(e.target.value)} placeholder="Dump Truck, Excavator…" /></div>
-        <div className="field"><label>Tipe kendaraan</label><input className="input" value={model} onChange={(e) => setModel(e.target.value)} placeholder="Hino 500 FM 260 JD" /></div>
-        <div className="two">
-          <div className="field"><label>Kapasitas tangki (L)</label><input className="input" type="number" min="1" step="any" required value={tank} onChange={(e) => setTank(e.target.value)} /></div>
-          <div className="field"><label>Status</label>
-            <select className="input" value={status} onChange={(e) => setStatus(e.target.value as Vehicle["status"])}>
-              <option value="aktif">Aktif</option>
-              <option value="nonaktif">Nonaktif</option>
-            </select>
-          </div>
+
+        <div className="field">
+          <label>Nomor inventaris</label>
+          <input className="input" required value={inv} onChange={(e) => setInv(e.target.value)} />
         </div>
+
+        <div className="field">
+          <label>Jenis Alat</label>
+          <input className="input" value={kind} onChange={(e) => setKind(e.target.value)} />
+        </div>
+
+        <div className="field">
+          <label>Tipe Alat</label>
+          <input className="input" value={model} onChange={(e) => setModel(e.target.value)} />
+        </div>
+
+        <div className="field">
+          <label>Kapasitas tangki (L)</label>
+          <input className="input" type="number" min="1" step="any" required value={tank} onChange={(e) => setTank(e.target.value)} />
+        </div>
+
         {err && <p className="msg error">{err}</p>}
+
         <div className="row-end">
           <button type="button" className="btn ghost" onClick={onClose}>Batal</button>
           <button className="btn" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</button>

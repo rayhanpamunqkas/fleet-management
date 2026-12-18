@@ -64,8 +64,30 @@ select option { color: #111; }
 /* ---------- Header ---------- */
 .topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; position: relative; z-index: 20; }
 .brand { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px; }
-.logo-box { width: 84px; height: 58px; flex: none; border-radius: 14px; border: 1.5px solid var(--sky); display: grid; place-items: center; overflow: hidden; background: #fff; font-weight: 700; letter-spacing: .08em; color: var(--title); }
-.logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo-box {
+  width: auto;
+  height: 48px;
+  flex: none;
+  border: none;
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--mint);
+}
+.logo-box img {
+  width: auto;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  display: block;
+}
 .brand h1 { font-size: clamp(20px, 2.6vw, 34px); font-weight: 800; color: var(--title); line-height: 1.1; }
 .brand p { margin: 3px 0 0; font-style: italic; color: var(--blue); font-size: clamp(14px, 1.4vw, 18px); }
 .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

@@ -71,7 +71,17 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
 
   // ---- loaders ----
   const reloadProfile = useCallback(async () => {
-    const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      setError(error.message);
+      setProfile(null);
+      return;
+    }
     setProfile((data as Profile | null) ?? null);
   }, [user.id]);
 

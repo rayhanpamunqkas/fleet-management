@@ -182,74 +182,9 @@ export default function FuelChart() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <TimeNavigator series={series} full={full} view={[v0, v1]} onChange={(a, b) => apply(a, b)} />
           <p className="muted hint">Scroll mouse pada grafik untuk zoom, drag untuk menggeser. Garis putus-putus merah = 25% tangki. Zoom terkecil: {spanLabel(MIN_SPAN_MS)}.</p>
         </>
       )}
     </>
-  );
-}
-
-/* ---------- garis waktu (navigator) ---------- */
-function TimeNavigator({ series, full, view, onChange }: { series: Point[]; full: Full; view: View; onChange: (a: number, b: number) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(600);
-  const H = 46;
-  const span = full.t1 - full.t0;
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setW(el.clientWidth));
-    ro.observe(el);
-    setW(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-
-  const X = (t: number) => ((t - full.t0) / span) * w;
-  const path = useMemo(() => {
-    if (!series.length) return "";
-    const pts = decimate(series, Math.max(40, Math.floor(w)));
-    let max = 1;
-    for (const p of pts) if (p.fuel > max) max = p.fuel;
-    return pts.map((p, i) => `${i ? "L" : "M"}${(((p.t - full.t0) / span) * w).toFixed(1)} ${(H - 3 - (p.fuel / max) * (H - 8)).toFixed(1)}`).join(" ");
-  }, [series, w, full.t0, span]);
-
-  const drag = useRef<{ mode: "move" | "l" | "r"; x: number; v: View } | null>(null);
-  const begin = (e: RPointerEvent, mode: "move" | "l" | "r", v: View = view) => {
-    e.stopPropagation();
-    ref.current?.setPointerCapture(e.pointerId);
-    drag.current = { mode, x: e.clientX, v };
-  };
-  const trackDown = (e: RPointerEvent<HTMLDivElement>) => {
-    const r = ref.current!.getBoundingClientRect();
-    const t = full.t0 + ((e.clientX - r.left) / w) * span;
-    if (t >= view[0] && t <= view[1]) return;
-    const [a, b] = fit(t - (view[1] - view[0]) / 2, view[1] - view[0], full);
-    onChange(a, b);
-    begin(e, "move", [a, b]);
-  };
-  const move = (e: RPointerEvent<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d) return;
-    const dt = ((e.clientX - d.x) / w) * span;
-    let [a, b] = d.v;
-    if (d.mode === "move") [a, b] = fit(a + dt, b - a, full);
-    else if (d.mode === "l") a = Math.min(a + dt, b - MIN_SPAN_MS);
-    else b = Math.max(b + dt, a + MIN_SPAN_MS);
-    onChange(a, b);
-  };
-
-  const left = X(view[0]);
-  const width = Math.max(10, X(view[1]) - left);
-  return (
-    <div className="nav-track" ref={ref} onPointerDown={trackDown} onPointerMove={move} onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)}>
-      <svg width={w} height={H} aria-hidden="true"><path d={path} fill="none" stroke="#6aa5c3" strokeWidth="1.5" /></svg>
-      <div className="nav-win" style={{ left, width }} onPointerDown={(e) => begin(e, "move")} role="slider" aria-label="Rentang waktu yang ditampilkan" aria-valuetext={`${stamp(view[0])} sampai ${stamp(view[1])}`}>
-        <i className="h l" onPointerDown={(e) => begin(e, "l")} />
-        <i className="h r" onPointerDown={(e) => begin(e, "r")} />
-      </div>
-      <div className="nav-lbl"><span>{stamp(full.t0)}</span><span>{stamp(full.t1)}</span></div>
-    </div>
   );
 }

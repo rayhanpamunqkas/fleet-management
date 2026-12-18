@@ -1,12 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-if (!supabaseUrl || !supabaseKey) {
-  throw new Error(
-    "Missing Supabase env vars. Pastikan .env.local ada di root dan restart dev server."
-  );
-}
-
-export const supabase = createClient(supabaseUrl, supabaseKey);
+/* Sesi login disimpan di sessionStorage (bukan localStorage):
+   otomatis terhapus saat tab ditutup → setiap buka tab baru harus login lagi.
+   Reload halaman di tab yang sama tetap login. */
+export const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      storage: typeof window !== "undefined" ? window.sessionStorage : undefined,
+    },
+  }
+);

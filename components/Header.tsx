@@ -27,7 +27,7 @@ export default function Header() {
   const toggle = (p: Exclude<Pop, null>) => setPop((cur) => (cur === p ? null : p));
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    router.push(`/menu/kendaraan${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
+    router.push(`/menu/peralatan${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
   };
 
   return (
@@ -42,7 +42,7 @@ export default function Header() {
 
       <div className="tools">
         <form className="search" onSubmit={submit} role="search">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari kendaraan…" aria-label="Cari kendaraan" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari peralatan…" aria-label="Cari peralatan" />
           <button aria-label="Cari"><Search size={18} /></button>
         </form>
 

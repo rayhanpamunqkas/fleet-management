@@ -271,7 +271,7 @@ select option { color: #111; }
   .toolbar { justify-content: space-between; }
 }
 @media (max-width: 640px) {
-  .grid-dash { grid-template-columns: 1fr; grid-template-areas: "a" "b" "c" "g" "l"; }
+  .grid-dash { grid-template-columns: 1fr; grid-template-areas: "g" "l" "a" "b" "c"; }
   .tools { width: 100%; }
   .search { flex: 1; }
   .search input { width: 100%; }

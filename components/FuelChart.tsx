@@ -182,7 +182,6 @@ export default function FuelChart() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-          <p className="muted hint">Scroll mouse pada grafik untuk zoom, drag untuk menggeser. Garis putus-putus merah = 25% tangki. Zoom terkecil: {spanLabel(MIN_SPAN_MS)}.</p>
         </>
       )}
     </>

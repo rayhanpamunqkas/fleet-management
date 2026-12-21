@@ -135,7 +135,6 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
           })}
         </ul>
       )}
-      {isAdmin && <p className="muted hint">Klik kanan (atau tekan lama di layar sentuh) pada peralatan untuk edit / hapus.</p>}
     </>
   );
 

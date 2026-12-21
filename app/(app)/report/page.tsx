@@ -91,7 +91,6 @@ export default function ReportPage() {
             </tbody>
           </table>
         </div>
-        <p className="footnote">Fuel consumption = jumlah penurunan fuel level antar pembacaan sensor (pengisian ulang tidak dihitung). Index = konsumsi ÷ running hour.</p>
       </article>
     </div>
   );

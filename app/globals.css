@@ -230,7 +230,7 @@ select option { color: #111; }
 /* Logo di halaman login boleh sedikit lebih besar */
 .auth-wrap .logo-box {
   height: 64px;
-  background: rgba(255,255,255,.95);
+  background: transparent;
 }
 
 .auth-card {

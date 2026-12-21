@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import Logo from "@/components/Logo";
@@ -13,6 +13,8 @@ export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("login");
   const [slide, setSlide] = useState(0);
+  const [prev, setPrev] = useState<number | null>(null);
+  const currentRef = useRef(0);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,9 +30,22 @@ export default function LoginPage() {
     if (AUTH_SLIDES.length < 2) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
-    const t = setInterval(() => setSlide((s) => (s + 1) % AUTH_SLIDES.length), SLIDE_INTERVAL_MS);
+
+    const t = setInterval(() => {
+      setPrev(currentRef.current);
+      currentRef.current = (currentRef.current + 1) % AUTH_SLIDES.length;
+      setSlide(currentRef.current);
+    }, SLIDE_INTERVAL_MS);
+
     return () => clearInterval(t);
   }, []);
+
+  // Bersihkan state prev setelah transisi slide selesai
+  useEffect(() => {
+    if (prev === null) return;
+    const timer = setTimeout(() => setPrev(null), 1100);
+    return () => clearTimeout(timer);
+  }, [prev, slide]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -59,9 +74,17 @@ export default function LoginPage() {
     <div className="auth">
       {/* >>> Foto slideshow diambil dari AUTH_SLIDES di lib/config.ts (folder public/bg/) <<< */}
       <div className="slides" aria-hidden="true">
-        {AUTH_SLIDES.map((src, i) => (
-          <div key={src} className={`slide ${i === slide ? "on" : ""}`} style={{ backgroundImage: `url(${src})` }} />
-        ))}
+        {AUTH_SLIDES.map((src, i) => {
+          const isActive = i === slide;
+          const isExiting = i === prev;
+          return (
+            <div
+              key={src}
+              className={`slide ${isActive ? "current" : isExiting ? "exit-left" : "hidden-right"}`}
+              style={{ backgroundImage: `url(${src})` }}
+            />
+          );
+        })}
       </div>
 
       <div className="auth-wrap">

@@ -18,7 +18,6 @@ export default function ReportPage() {
   const totalHours = rows.reduce((a, r) => a + r.hours, 0);
   const totalCons = rows.reduce((a, r) => a + r.cons, 0);
   const fleetIdx = consumptionIndex(totalCons, totalHours);
-  const active = vehicles.filter((v) => v.status === "aktif").length;
   const topCons = [...rows].sort((a, b) => b.cons - a.cons)[0];
   const topIdx = [...rows].filter((r) => r.idx !== null).sort((a, b) => (b.idx ?? 0) - (a.idx ?? 0))[0];
   const noData = rows.filter((r) => !r.has).length;
@@ -29,8 +28,8 @@ export default function ReportPage() {
   function exportCsv() {
     const num = (n: number | null, d = 2) => (n === null ? "" : n.toLocaleString("id-ID", { useGrouping: false, minimumFractionDigits: d, maximumFractionDigits: d }));
     const q = (t: string | null) => `"${(t ?? "").replace(/"/g, '""')}"`;
-    const head = ["No. Inventaris", "Jenis", "Tipe", "Kapasitas Tangki (L)", "Status", "Fuel Level Terakhir (L)", "Running Hour (jam)", "Fuel Consumption (L)", "Fuel Consumption Index (L/jam)"];
-    const lines = rows.map((r) => [q(r.v.inventory_no), q(r.v.kind), q(r.v.model), num(Number(r.v.tank_capacity), 0), r.v.status, num(r.last), num(r.hours), num(r.cons), num(r.idx)].join(";"));
+    const head = ["No. Inventaris", "Jenis", "Tipe", "Kapasitas Tangki (L)", "Fuel Level Terakhir (L)", "Running Hour (jam)", "Fuel Consumption (L)", "Fuel Consumption Index (L/jam)"];
+    const lines = rows.map((r) => [q(r.v.inventory_no), q(r.v.kind), q(r.v.model), num(Number(r.v.tank_capacity), 0), num(r.last), num(r.hours), num(r.cons), num(r.idx)].join(";"));
     const csv = "\uFEFFsep=;\n" + [head.map(q).join(";"), ...lines].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -58,7 +57,6 @@ export default function ReportPage() {
         </header>
 
         <div className="kpis">
-          <div><small>Kendaraan aktif</small><b>{active}<span> / {vehicles.length}</span></b></div>
           <div><small>Total running hour</small><b>{fmt(totalHours)}<span> jam</span></b></div>
           <div><small>Total fuel consumption</small><b>{fmt(totalCons)}<span> L</span></b></div>
           <div><small>Fuel consumption index armada</small><b>{fleetIdx === null ? "–" : fmt(fleetIdx, 2)}<span> L/jam</span></b></div>
@@ -76,14 +74,13 @@ export default function ReportPage() {
         <div className="tbl-wrap">
           <table className="tbl">
             <thead>
-              <tr><th>No. Inventaris</th><th>Jenis / Tipe</th><th>Status</th><th className="num">Tangki (L)</th><th className="num">Level terakhir (L)</th><th className="num">Running hour (jam)</th><th className="num">Konsumsi (L)</th><th className="num">Index (L/jam)</th></tr>
+              <tr><th>No. Inventaris</th><th>Jenis / Tipe</th><th className="num">Tangki (L)</th><th className="num">Level terakhir (L)</th><th className="num">Running hour (jam)</th><th className="num">Konsumsi (L)</th><th className="num">Index (L/jam)</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.v.id}>
                   <td><b>{r.v.inventory_no}</b></td>
                   <td>{r.v.kind ?? "-"} <i>{r.v.model ?? ""}</i></td>
-                  <td>{r.v.status}</td>
                   <td className="num">{fmt(Number(r.v.tank_capacity), 0)}</td>
                   <td className="num">{r.last === null ? "–" : fmt(r.last)}</td>
                   <td className="num">{r.has ? fmt(r.hours) : "–"}</td>

@@ -2,17 +2,17 @@
 import { ReactNode, useMemo } from "react";
 import { notFound, useParams } from "next/navigation";
 import { ChartCard, FuelConsumptionCard, FuelIndexCard, RunningHourCard } from "@/components/cards";
-import VehicleListCard from "@/components/EquipmentListCard";
+import EquipmentListCard from "@/components/EquipmentListCard";
 import BreakdownTable from "@/components/BreakdownTable";
 import { useData } from "@/lib/data";
 import { fmt } from "@/lib/metrics";
 
 export default function SectionPage() {
   const { section } = useParams<{ section: string }>();
-  const table = <Panel title="Rincian per kendaraan (rentang terpilih)"><BreakdownTable /></Panel>;
+  const table = <Panel title="Rincian per peralatan (rentang terpilih)"><BreakdownTable /></Panel>;
   switch (section) {
-    case "kendaraan":
-      return <div className="page-stack"><VehicleListCard flat /></div>;
+    case "peralatan":
+      return <div className="page-stack"><EquipmentListCard flat /></div>;
     case "running-hour":
       return <div className="page-stack"><RunningHourCard flat />{table}</div>;
     case "fuel-index":

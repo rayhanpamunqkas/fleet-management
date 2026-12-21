@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Wrench, FileText, Fuel, Gauge, Home, LineChart, LogOut, Settings, Timer } from "lucide-react";
+import { Forklift, FileText, Fuel, Gauge, Home, LineChart, LogOut, Settings, Timer } from "lucide-react";
 import { useData } from "@/lib/data";
 import { supabase } from "@/lib/supabase";
 
 const MENU = [
-  { href: "/menu/peralatan", label: "List Peralatan", Icon: Wrench },
+  { href: "/menu/peralatan", label: "List Peralatan", Icon: Forklift },
   { href: "/menu/running-hour", label: "Running Hour", Icon: Timer },
   { href: "/menu/fuel-index", label: "Fuel Consumption Index", Icon: Gauge },
   { href: "/menu/fuel-consumption", label: "Fuel Consumption", Icon: Fuel },

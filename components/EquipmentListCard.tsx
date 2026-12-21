@@ -57,11 +57,11 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
   const tools = (
     <>
       <label className="mini-search">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari kendaraan" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari…" aria-label="Cari peralatan" />
         <Search size={15} />
       </label>
       {isAdmin && (
-        <button className="add-btn" onClick={() => setForm({ mode: "add" })} title="Tambah kendaraan baru">
+        <button className="add-btn" onClick={() => setForm({ mode: "add" })} title="Tambah peralatan baru">
           <Plus size={16} /> <span>Tambah</span>
         </button>
       )}
@@ -71,9 +71,9 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
   const body = (
     <>
       {vehicles.length === 0 ? (
-        <p className="empty">Belum ada kendaraan.{isAdmin ? " Klik “Tambah” untuk mendaftarkan kendaraan pertama." : " Admin dapat menambahkan kendaraan."}</p>
+        <p className="empty">Belum ada peralatan.{isAdmin ? " Klik “Tambah” untuk mendaftarkan peralatan pertama." : " Admin dapat menambahkan peralatan."}</p>
       ) : list.length === 0 ? (
-        <p className="empty">Tidak ada kendaraan yang cocok dengan “{q}”.</p>
+        <p className="empty">Tidak ada peralatan yang cocok dengan “{q}”.</p>
       ) : (
         <ul className="vlist">
           {list.map((v) => {
@@ -135,13 +135,13 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
           })}
         </ul>
       )}
-      {isAdmin && <p className="muted hint">Klik kanan (atau tekan lama di layar sentuh) pada kendaraan untuk edit / hapus.</p>}
+      {isAdmin && <p className="muted hint">Klik kanan (atau tekan lama di layar sentuh) pada peralatan untuk edit / hapus.</p>}
     </>
   );
 
   return (
     <>
-      <Card title="List Kendaraan" area={area} flat={flat} right={tools} href="/menu/kendaraan">
+      <Card title="List Peralatan" area={area} flat={flat} right={tools} href="/menu/peralatan">
         {body}
       </Card>
 
@@ -157,7 +157,7 @@ export default function VehicleListCard({ area, flat }: { area?: string; flat?: 
       {del && (
         <div className="overlay" onClick={() => setDel(null)}>
           <div className="modal small" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <h3>Hapus kendaraan?</h3>
+            <h3>Hapus peralatan?</h3>
             <p className="muted"><b>{del.inventory_no}</b> beserta seluruh riwayat fuel level-nya akan dihapus permanen.</p>
             <div className="row-end">
               <button className="btn ghost" onClick={() => setDel(null)}>Batal</button>
@@ -205,7 +205,7 @@ function VehicleForm({ state, onClose, onSaved }: { state: NonNullable<FormState
   return (
     <div className="overlay" onClick={onClose}>
       <form className="modal small" onSubmit={submit} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <h3>{v ? "Edit kendaraan" : "Tambah kendaraan"}</h3>
+        <h3>{v ? "Edit peralatan" : "Tambah peralatan"}</h3>
 
         <div className="field">
           <label>Nomor inventaris</label>

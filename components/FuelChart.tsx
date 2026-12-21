@@ -145,7 +145,7 @@ export default function FuelChart() {
     { l: "5 mnt", ms: 5 * 60e3 }, { l: "1 jam", ms: 3600e3 }, { l: "6 jam", ms: 6 * 3600e3 }, { l: "1 hari", ms: 86400e3 },
   ];
 
-  if (!vehicle) return <p className="empty">Pilih kendaraan di List Kendaraan untuk melihat grafik.</p>;
+  if (!vehicle) return <p className="empty">Pilih peralatan di List Peralatan untuk melihat grafik.</p>;
 
   return (
     <>

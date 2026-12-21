@@ -2,7 +2,7 @@
 import { ReactNode, useMemo } from "react";
 import { notFound, useParams } from "next/navigation";
 import { ChartCard, FuelConsumptionCard, FuelIndexCard, RunningHourCard } from "@/components/cards";
-import VehicleListCard from "@/components/VehicleListCard";
+import VehicleListCard from "@/components/EquipmentListCard";
 import BreakdownTable from "@/components/BreakdownTable";
 import { useData } from "@/lib/data";
 import { fmt } from "@/lib/metrics";

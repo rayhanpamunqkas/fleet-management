@@ -1,6 +1,6 @@
 "use client";
 import { ChartCard, FuelConsumptionCard, FuelIndexCard, RunningHourCard } from "@/components/cards";
-import VehicleListCard from "@/components/VehicleListCard";
+import VehicleListCard from "@/components/EquipmentListCard";
 
 export default function Dashboard() {
   return (
